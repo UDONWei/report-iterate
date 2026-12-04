@@ -18,4 +18,6 @@
 
 v2.4 新增[工程方法论文的论证与验证](references/engineering-papers.md)，涵盖从工程需求组织论文、设计同条件对照、解释工程图表和复核成稿版面的方法。
 
-当前版本：v2.4。仓库包含技能源码和使用指引。
+v2.5 在论文和报告审稿时自动应用 `reader-first-writing`。已安装该技能时使用本机版本，单独安装本仓库即可使用[随包写作指南](references/reader-first-writing.md)。[独立技能仓库](https://github.com/UDONWei/reader-first-writing)
+
+当前版本为 v2.5。
