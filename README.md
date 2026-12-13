@@ -1,23 +1,83 @@
-# report-iterate
+# report-iterate · 论文与报告的迭代审阅
 
-一套用于自动审查和迭代单篇论文、多篇关联报告的 Codex 技能。调用后由代理组织独立审读、证据核验、修改和复审，并在修改 Word 时核对题注、书签和交叉引用。
+用 Codex 审阅单篇论文、研究报告或一组关联稿件。你可以先拿到按原文定位的问题清单，也可以授权 Codex 在副本上修改，再复审改动是否解决了原问题、有没有引入新矛盾。
 
-- [技能入口](SKILL.md)：说明审读、修改和交付流程，复用用户已确认的要求和自主修改范围。
-- [自动审查循环](references/autonomous-review.md)：分配多方独立审查，依据原文和来源处理分歧，统一修改后独立复审，记录收敛与续跑状态。
-- [调研与路线探索](references/research-and-ideas.md)：区分启发性例子和明确要求，比较不同机制及其证据、代价和验证条件。
-- [Word 执行说明](references/runtime.md)：使用 Python 3.10+ 和 `lxml` 检查 DOCX、执行工单和恢复中断。实际更新目录和域需要 Windows 上的 Word 和 PowerShell 7。
-- [项目配置](references/project-profile.md)：提供可复用的空白模板。各项目在自己的工作区维护写作偏好和交付要求。
+## 能做什么
 
-可用以下方式开始一项自动任务。
+| 任务 | 处理方式 |
+| --- | --- |
+| 全文审阅 | 对照研究问题、方法、证据和结论，引用原句说明论证在哪一步缺少依据 |
+| 落实评审意见 | 核对意见与原文，记录修改位置、依据、受影响的段落和复审结果 |
+| 多篇联审 | 比较正文、摘要和附录的术语、数据与适用条件，保留各篇独有的内容 |
+| 自动迭代 | 汇总独立审读意见，根据原始证据处理分歧，统一修改后重新审读 |
+| 中断续跑 | 对照上次记录和最新手改稿，跳过已完成的修改，标出无法可靠定位的部分 |
 
-> 使用 report-iterate 自动审查并迭代指定稿件。按现行项目要求处理，在授权范围内独立检索、比较和修改，每轮完成后自动复审，达到收敛条件后按本轮约定保存或交付。遇到我已要求先选择的重大调整，保存具体方案并继续其他工作。
+## 安装到 Codex
 
-需要代理宿主提供模型、子代理和检索等相应能力。Python 批次工具负责文档工单执行与恢复，自动审查由代理依据技能流程完成。
+选择以下任一方式即可。
 
-日常小修可按项目约定累积在已核验工作稿，等用户提出正式更新时再交付。写工具与软件时，先核实现用方法，再说明新功能改变了哪些判断和操作，以实际截图、直接导出或同条件对照支持相应主张。
+**在 Codex 对话中安装**
 
-v2.4 新增[工程方法论文的论证与验证](references/engineering-papers.md)，涵盖从工程需求组织论文、设计同条件对照、解释工程图表和复核成稿版面的方法。
+```text
+请从 https://github.com/UDONWei/report-iterate 安装仓库根目录的 report-iterate 技能，供当前用户的所有 Codex 项目使用。
+```
 
-v2.5 在论文和报告审稿时自动应用 `reader-first-writing`。已安装该技能时使用本机版本，单独安装本仓库即可使用[随包写作指南](references/reader-first-writing.md)。[独立技能仓库](https://github.com/UDONWei/reader-first-writing)
+**使用 Git 手动安装**
 
-当前版本为 v2.5。
+在 PowerShell、Bash 或 Zsh 中运行以下命令。
+
+```sh
+git clone https://github.com/UDONWei/report-iterate.git "$HOME/.codex/skills/report-iterate"
+```
+
+如果自定义了 `CODEX_HOME`，请将目标目录改为 `$CODEX_HOME/skills/report-iterate`。安装后新建 Codex 会话，输入 `$report-iterate` 选择技能。若列表尚未更新，请重启 Codex。
+
+## 使用示例
+
+附上稿件，并说明本次允许改到什么程度。以下例子使用虚构的图书馆开放时间调查。
+
+### 只审阅，保留原稿
+
+> $report-iterate 审阅这份调查报告。重点检查“延时开放提高了到馆人数”是否有充分依据。按影响大小列出原句、问题、需要补查的材料和建议改法。只给意见，不修改文件。
+
+### 自动改稿并复审
+
+> $report-iterate 在副本上修改全文，区分问卷中的到馆意愿和实际入馆记录。同步检查摘要、图表和结论，改完后独立复审。可以自行调整段落顺序，涉及原始数据或核心结论的改动先列方案，其他部分继续完成。
+
+### 联审多份材料
+
+> $report-iterate 对照调查报告、统计附录和一页摘要，检查三份材料中的“人次”和“人数”是否混用。逐处标明统计时段和来源。无法从现有材料换算时，保留原值并说明原因。
+
+### 接续上次修订
+
+> $report-iterate 沿用上次的审阅记录继续修订。我手动改过第二节，请先比较版本并保留手改内容。对冲突处列出两版原句，继续处理其余问题。最后列出已完成、待核实和未检查的部分。
+
+## 自动迭代何时结束
+
+每轮复审会回到原文，检查问题是否解决、关联部分是否同步，以及改动有没有引入新问题。例如，把正文中的“人数”改为“人次”后，还要核对摘要、图注和结论能否沿用原来的说法。
+
+当约定范围已覆盖、有依据的修改已完成、复审没有发现需要继续处理的新问题时，结束迭代。缺少证据的判断会标为待核。遇到工具限制时，记录未完成的检查和接续位置。
+
+## 环境与依赖
+
+| 使用场景 | 需要准备 |
+| --- | --- |
+| 审阅文本、整理意见 | Codex 和可读取的稿件。普通文本审阅无需安装 Word |
+| 多方独立审读、外部证据核验 | 相应的子代理、联网检索或资料访问能力 |
+| 使用随附脚本检查 DOCX、批量修改与恢复 | Python 3.10 或更高版本，安装 `lxml`，可运行 `python -m pip install lxml` |
+| 更新 Word 目录和域、核对实际分页 | Windows、桌面版 Microsoft Word 和 PowerShell 7 |
+
+Python 工具负责执行和恢复文档修改。稿件的论证、证据与修改效果由 Codex 按审阅流程判断。仅完成文件结构检查时，实际分页和域更新仍需在 Word 中验证。
+
+## 详细指南与版本
+
+- [审读与改写](references/editorial.md) · [自动审查循环](references/autonomous-review.md) · [调研与路线探索](references/research-and-ideas.md)
+- [Word 操作与恢复](references/runtime.md) · [项目配置空白模板](references/project-profile.md)
+- **v2.5** 审阅时自动应用 `reader-first-writing`。优先使用已安装的同名技能，也可直接使用[随包写作指南](references/reader-first-writing.md)，无需另行安装。
+- **v2.4** 新增[工程方法论文的论证与验证](references/engineering-papers.md)，涵盖对照设计、图表解释和成稿复核。
+
+## 相关技能
+
+- [report-iterate](SKILL.md)（本技能） 系统审阅、改稿和复审
+- [reader-first-writing](https://github.com/UDONWei/reader-first-writing) 按目标读者组织文章和改写段落
+- [academic-search](https://github.com/UDONWei/academic-search) 检索中英文论文并核对题录
